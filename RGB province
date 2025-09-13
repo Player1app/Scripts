@@ -1,0 +1,68 @@
+-- Создаём GUI
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "RainbowGui"
+
+local enableBtn = Instance.new("TextButton", gui)
+enableBtn.Size = UDim2.new(0, 120, 0, 40)
+enableBtn.Position = UDim2.new(0, 20, 0, 20)
+enableBtn.Text = "Включить радугу"
+enableBtn.BackgroundColor3 = Color3.fromRGB(100, 200, 100)
+
+local disableBtn = Instance.new("TextButton", gui)
+disableBtn.Size = UDim2.new(0, 120, 0, 40)
+disableBtn.Position = UDim2.new(0, 20, 0, 70)
+disableBtn.Text = "Выключить радугу"
+disableBtn.BackgroundColor3 = Color3.fromRGB(200, 100, 100)
+
+-- Переменные для радуги
+local RunService = game:GetService("RunService")
+local currentR, currentG, currentB = 0, 0, 0
+local step = 0.05
+local phase = 1
+local connection
+
+local function startRainbow()
+    if connection then return end -- Уже запущено
+    connection = RunService.Heartbeat:Connect(function()
+        -- ... (ваш код изменения RGB, как в оригинале)
+        if phase == 1 then
+            currentR = currentR + step
+            if currentR >= 1 then currentR = 1 phase = 2 end
+        elseif phase == 2 then
+            currentG = currentG + step
+            if currentG >= 1 then currentG = 1 phase = 3 end
+        elseif phase == 3 then
+            currentB = currentB + step
+            if currentB >= 1 then currentB = 1 phase = 4 end
+        elseif phase == 4 then
+            currentR = currentR - step
+            if currentR <= 0 then currentR = 0 phase = 5 end
+        elseif phase == 5 then
+            currentG = currentG - step
+            if currentG <= 0 then currentG = 0 phase = 6 end
+        elseif phase == 6 then
+            currentB = currentB - step
+            if currentB <= 0 then currentB = 0 phase = 1 end
+        end
+
+        local args = { Color3.new(currentR, currentG, currentB) }
+        local success, errorMsg = pcall(function()
+            workspace:WaitForChild("\208\145\208\190\209\130\209\139"):WaitForChild("\208\159\208\190\208\186\209\128\208\176\209\129"):WaitForChild("RemoteEvent"):FireServer(unpack(args))
+        end)
+        if not success then warn("Ошибка: " .. tostring(errorMsg)) end
+        print("RGB:", math.floor(currentR*100)/100, math.floor(currentG*100)/100, math.floor(currentB*100)/100)
+    end)
+    print("Радуга включена!")
+end
+
+local function stopRainbow()
+    if connection then
+        connection:Disconnect()
+        connection = nil
+        print("Радуга выключена!")
+    end
+end
+
+enableBtn.MouseButton1Click:Connect(startRainbow)
+disableBtn.MouseButton1Click:Connect(stopRainbow)
